@@ -4,9 +4,33 @@ data class CallSettings(
     val blockUnknown: Boolean = false,
     val excludedContacts: Set<String> = emptySet()
 ) {
-    fun shouldBlock(phoneNumber: String, isContact: Boolean): Boolean {
-        if (excludedContacts.contains(phoneNumber)) return true
-        if (blockUnknown && !isContact) return true
+
+    fun shouldBlock(
+        phoneNumber: String,
+        isContact: Boolean
+    ): Boolean {
+
+        val normalizedIncomingNumber =
+            PhoneNumberNormalizer.normalize(phoneNumber)
+
+        // Verifica se o telefone está na lista de bloqueio.
+        val isExplicitlyBlocked =
+            normalizedIncomingNumber.isNotBlank() &&
+                    excludedContacts.any { blockedNumber ->
+
+                        PhoneNumberNormalizer.normalize(blockedNumber) ==
+                                normalizedIncomingNumber
+                    }
+
+        if (isExplicitlyBlocked) {
+            return true
+        }
+
+        // Mantém o comportamento original do bloqueio global.
+        if (blockUnknown && !isContact) {
+            return true
+        }
+
         return false
     }
 }
