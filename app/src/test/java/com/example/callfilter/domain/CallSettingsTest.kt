@@ -8,20 +8,80 @@ import org.junit.Test
 class CallSettingsTest {
 
     @Test
-    fun `deve bloquear numero desconhecido quando opcao de bloquear nao contatos estiver ativa`() {
-        val settings = CallSettings(blockUnknown = true)
-        assertTrue(settings.shouldBlock("+5521999999999", isContact = false))
+    fun `deve bloquear numero desconhecido quando opcao estiver ativa`() {
+
+        val settings = CallSettings(
+            blockUnknown = true
+        )
+
+        assertTrue(
+            settings.shouldBlock(
+                "+5521999999999",
+                isContact = false
+            )
+        )
     }
 
     @Test
-    fun `deve permitir numero de contato quando opcao de bloquear nao contatos estiver ativa`() {
-        val settings = CallSettings(blockUnknown = true)
-        assertFalse(settings.shouldBlock("+5521988888888", isContact = true))
+    fun `deve permitir numero conhecido quando bloqueio global estiver ativo`() {
+
+        val settings = CallSettings(
+            blockUnknown = true
+        )
+
+        assertFalse(
+            settings.shouldBlock(
+                "+5521988888888",
+                isContact = true
+            )
+        )
     }
 
     @Test
-    fun `deve bloquear contato especifico quando o numero estiver na lista de excecao`() {
-        val settings = CallSettings(blockUnknown = false, excludedContacts = setOf("+5521988888888"))
-        assertTrue(settings.shouldBlock("+5521988888888", isContact = true))
+    fun `deve bloquear contato especifico presente na lista`() {
+
+        val settings = CallSettings(
+            blockUnknown = false,
+            excludedContacts = setOf("+5521988888888")
+        )
+
+        assertTrue(
+            settings.shouldBlock(
+                "+5521988888888",
+                isContact = true
+            )
+        )
+    }
+
+    @Test
+    fun `deve bloquear numero mesmo com formatacao diferente`() {
+
+        val settings = CallSettings(
+            blockUnknown = false,
+            excludedContacts = setOf("+5521999998888")
+        )
+
+        assertTrue(
+            settings.shouldBlock(
+                "+55 (21) 99999-8888",
+                isContact = true
+            )
+        )
+    }
+
+    @Test
+    fun `nao deve bloquear contato diferente do numero selecionado`() {
+
+        val settings = CallSettings(
+            blockUnknown = false,
+            excludedContacts = setOf("+5521999998888")
+        )
+
+        assertFalse(
+            settings.shouldBlock(
+                "+5521999997777",
+                isContact = true
+            )
+        )
     }
 }

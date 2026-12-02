@@ -2,45 +2,238 @@ package com.example.callfilter.adapter.input.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.callfilter.di.IoDispatcher
+import com.example.callfilter.domain.model.BlockedContact
+import com.example.callfilter.domain.model.DeviceContact
+import com.example.callfilter.domain.model.PhoneNumberNormalizer
+import com.example.callfilter.domain.port.input.AddBlockedContactUseCase
 import com.example.callfilter.domain.port.input.DeleteBlockedContactUseCase
 import com.example.callfilter.domain.port.input.GetBlockedContactsUseCase
+import com.example.callfilter.domain.port.input.SearchDeviceContactsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+enum class ContactSearchError {
+    PERMISSION_DENIED,
+    SEARCH_FAILED
+}
+
 @HiltViewModel
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(
+    ExperimentalCoroutinesApi::class,
+    FlowPreview::class
+)
 class BlockedContactsViewModel @Inject constructor(
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
-    private val deleteBlockedContactUseCase: DeleteBlockedContactUseCase
+    private val deleteBlockedContactUseCase: DeleteBlockedContactUseCase,
+    private val searchDeviceContactsUseCase: SearchDeviceContactsUseCase,
+    private val addBlockedContactUseCase: AddBlockedContactUseCase,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
+
     val searchQuery = _searchQuery.asStateFlow()
 
+    private val _contactsPermissionGranted = MutableStateFlow(false)
+
+    private val _deviceContacts =
+        MutableStateFlow<List<DeviceContact>>(emptyList())
+
+    val deviceContacts = _deviceContacts.asStateFlow()
+
+    private val _isSearchingContacts = MutableStateFlow(false)
+
+    val isSearchingContacts = _isSearchingContacts.asStateFlow()
+
+    private val _contactSearchError =
+        MutableStateFlow<ContactSearchError?>(null)
+
+    val contactSearchError = _contactSearchError.asStateFlow()
+
+    /**
+     * Lista persistida no Room.
+     *
+     * A pesquisa continua funcionando tanto por nome
+     * quanto por número dos contatos já bloqueados.
+     */
     val contacts = _searchQuery
         .debounce(300)
-        .flatMapLatest { query -> getBlockedContactsUseCase.execute(query) }
+        .distinctUntilChanged()
+        .flatMapLatest { query ->
+            getBlockedContactsUseCase.execute(query)
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
-    fun updateSearchQuery(query: String) {
-        _searchQuery.value = query
+    init {
+        observeDeviceContactsSearch()
     }
 
-    fun removeContact(phoneNumber: String) {
+    /**
+     * Controla o acesso à agenda.
+     */
+    fun setContactsPermissionGranted(granted: Boolean) {
+
+        _contactsPermissionGranted.value = granted
+
+        if (!granted) {
+            _deviceContacts.value = emptyList()
+            _isSearchingContacts.value = false
+            _contactSearchError.value = null
+        }
+    }
+
+    /**
+     * Atualiza a pesquisa.
+     *
+     * Os resultados antigos são removidos imediatamente.
+     * A nova pesquisa será executada após 300ms sem digitação.
+     */
+    fun updateSearchQuery(query: String) {
+
+        _searchQuery.value = query
+
+        _deviceContacts.value = emptyList()
+
+        _contactSearchError.value = null
+    }
+
+    /**
+     * Pesquisa contatos na agenda do Android.
+     *
+     * A busca é cancelada/substituída quando o usuário
+     * continua digitando, através de collectLatest.
+     */
+    private fun observeDeviceContactsSearch() {
+
         viewModelScope.launch {
+
+            combine(
+                _searchQuery
+                    .debounce(300)
+                    .distinctUntilChanged(),
+
+                _contactsPermissionGranted
+
+            ) { query, permissionGranted ->
+
+                query.trim() to permissionGranted
+
+            }.distinctUntilChanged()
+
+                .collectLatest { (query, permissionGranted) ->
+
+                    if (query.isBlank() || !permissionGranted) {
+
+                        _deviceContacts.value = emptyList()
+
+                        _isSearchingContacts.value = false
+
+                        _contactSearchError.value = null
+
+                        return@collectLatest
+                    }
+
+                    _isSearchingContacts.value = true
+
+                    _contactSearchError.value = null
+
+                    try {
+
+                        val results = withContext(ioDispatcher) {
+
+                            searchDeviceContactsUseCase.execute(query)
+                        }
+
+                        _deviceContacts.value = results
+
+                    } catch (exception: CancellationException) {
+
+                        throw exception
+
+                    } catch (exception: SecurityException) {
+
+                        _deviceContacts.value = emptyList()
+
+                        _contactSearchError.value =
+                            ContactSearchError.PERMISSION_DENIED
+
+                    } catch (exception: Exception) {
+
+                        _deviceContacts.value = emptyList()
+
+                        _contactSearchError.value =
+                            ContactSearchError.SEARCH_FAILED
+
+                    } finally {
+
+                        _isSearchingContacts.value = false
+                    }
+                }
+        }
+    }
+
+    /**
+     * Adiciona somente o número selecionado à lista bloqueada.
+     */
+    fun addContact(contact: DeviceContact) {
+
+        val normalizedNumber =
+            PhoneNumberNormalizer.normalize(contact.phoneNumber)
+
+        if (normalizedNumber.isBlank()) {
+            return
+        }
+
+        // Evita inserir novamente um telefone já bloqueado.
+        val alreadyBlocked = contacts.value.any {
+
+            PhoneNumberNormalizer.normalize(it.phoneNumber) ==
+                    normalizedNumber
+        }
+
+        if (alreadyBlocked) {
+            return
+        }
+
+        viewModelScope.launch {
+
+            addBlockedContactUseCase.execute(
+                BlockedContact(
+                    phoneNumber = contact.phoneNumber,
+                    name = contact.displayName,
+                    addedAt = System.currentTimeMillis()
+                )
+            )
+        }
+    }
+
+    /**
+     * Remove um número da lista de bloqueio.
+     */
+    fun removeContact(phoneNumber: String) {
+
+        viewModelScope.launch {
+
             deleteBlockedContactUseCase.execute(phoneNumber)
         }
     }
