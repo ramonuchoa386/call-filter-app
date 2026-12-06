@@ -17,12 +17,14 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,9 +48,21 @@ class BlockedContactsViewModel @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
+    companion object {
+        const val MIN_NUMERIC_SEARCH_DIGITS = 4
+    }
+
     private val _searchQuery = MutableStateFlow("")
 
     val searchQuery = _searchQuery.asStateFlow()
+
+    val isNumericQueryTooShort: StateFlow<Boolean> = _searchQuery
+        .map { rawQuery -> isShortNumericQuery(rawQuery) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false
+        )
 
     private val _contactsPermissionGranted = MutableStateFlow(false)
 
@@ -142,7 +156,7 @@ class BlockedContactsViewModel @Inject constructor(
 
                 .collectLatest { (query, permissionGranted) ->
 
-                    if (query.isBlank() || !permissionGranted) {
+                    if (query.isBlank() || !permissionGranted || isShortNumericQuery(query)) {
 
                         _deviceContacts.value = emptyList()
 
@@ -236,5 +250,15 @@ class BlockedContactsViewModel @Inject constructor(
 
             deleteBlockedContactUseCase.execute(phoneNumber)
         }
+    }
+
+    private fun isShortNumericQuery(query: String): Boolean {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return false
+        val hasLetters = trimmed.any { it.isLetter() }
+        val hasDigits = trimmed.any { it.isDigit() }
+        if (hasLetters || !hasDigits) return false
+        val digitsCount = PhoneNumberNormalizer.normalizeForSearch(trimmed).length
+        return digitsCount < MIN_NUMERIC_SEARCH_DIGITS
     }
 }
