@@ -64,7 +64,7 @@ O diagnóstico com `-Pandroid.debug.obsoleteApi=true` mostrou que as chamadas à
 1. **Migração completa para o Kotlin embutido do AGP 9**, e não apenas a documentação das flags de compatibilidade (opção B). O plugin `kotlin-android` foi removido de `build.gradle.kts`, `app/build.gradle.kts` e `gradle/libs.versions.toml`. O bloco `kotlin { compilerOptions { ... } }` foi mantido, pois é o formato suportado. O projeto não usa `kapt`, apenas KSP, portanto não há migração de `kapt`.
 2. **Remoção de `PhoneNumberUtils.compare`** em favor da comparação por dígitos já definida em `ContactLookupPort`, mantendo a regra no domínio e coberta por testes unitários.
 3. **Uso de `@param:`** (e não da flag `-Xannotation-default-target`) para manter o comportamento atual sem alterar argumentos do compilador.
-4. **Hilt permanece em 2.56.2** enquanto o build passar sem o plugin `kotlin-android`. A ação conhecida, caso o plugin do Hilt falhe com o AGP 9, é atualizar para a linha 2.59.x.
+4. **Hilt atualizado de 2.56.2 para 2.59.2.** O build com o Kotlin embutido do AGP 9 só passou após essa atualização (contingência prevista na execução da migração).
 5. **Todas as mudanças ficaram numa única branch** (`feat/implement-contact-search`), em commits separados por causa, para permitir `git bisect` e reversão pontual.
 
 ---
