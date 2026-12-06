@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
@@ -57,6 +58,8 @@ fun BlockedContactsScreen(
 ) {
 
     val searchQuery by viewModel.searchQuery.collectAsState()
+
+    val isNumericQueryTooShort by viewModel.isNumericQueryTooShort.collectAsState()
 
     val blockedContacts by viewModel.contacts.collectAsState()
 
@@ -119,6 +122,7 @@ fun BlockedContactsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .padding(16.dp)
     ) {
 
@@ -137,7 +141,7 @@ fun BlockedContactsScreen(
 
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp),
+                .padding(bottom = if (isNumericQueryTooShort) 4.dp else 12.dp),
 
             placeholder = {
                 Text("Buscar por nome ou número...")
@@ -152,6 +156,16 @@ fun BlockedContactsScreen(
 
             singleLine = true
         )
+
+        if (isNumericQueryTooShort) {
+
+            Text(
+                text = "Digite pelo menos 4 dígitos para pesquisar por telefone.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+        }
 
         if (!hasContactsPermission) {
 
@@ -204,7 +218,7 @@ fun BlockedContactsScreen(
 
             // RESULTADOS DA AGENDA
 
-            if (searchQuery.isNotBlank() && hasContactsPermission) {
+            if (searchQuery.isNotBlank() && hasContactsPermission && !isNumericQueryTooShort) {
 
                 item {
 

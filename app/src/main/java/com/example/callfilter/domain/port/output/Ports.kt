@@ -13,21 +13,10 @@ interface CallSettingsRepository {
 }
 
 interface ContactLookupPort {
-
     fun isContact(phoneNumber: String): Boolean
-
     fun searchContacts(query: String): List<DeviceContact>
-
-    fun areSamePhoneNumber(
-        first: String,
-        second: String
-    ): Boolean {
-
-        val normalizedFirst = PhoneNumberNormalizer.normalize(first)
-        val normalizedSecond = PhoneNumberNormalizer.normalize(second)
-
-        return normalizedFirst.isNotBlank() &&
-                normalizedFirst == normalizedSecond
+    fun areSamePhoneNumber(first: String, second: String): Boolean {
+        return PhoneNumberNormalizer.areEquivalent(first, second)
     }
 }
 
@@ -37,10 +26,7 @@ interface CallLogRepository {
 }
 
 interface BlockedContactRepository {
-
     fun getBlockedContacts(query: String): Flow<List<BlockedContact>>
-
     suspend fun addContact(contact: BlockedContact)
-
     suspend fun deleteContact(phoneNumber: String)
 }
