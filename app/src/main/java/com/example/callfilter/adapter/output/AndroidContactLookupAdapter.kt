@@ -1,4 +1,3 @@
-
 package com.example.callfilter.adapter.output
 
 import android.content.Context
@@ -32,19 +31,6 @@ class AndroidContactLookupAdapter(
         }
 
         return false
-    }
-
-    override fun areSamePhoneNumber(
-        first: String,
-        second: String
-    ): Boolean {
-        if (first.isBlank() || second.isBlank()) return false
-
-        return PhoneNumberUtils.compare(
-            context,
-            first,
-            second
-        ) || super<ContactLookupPort>.areSamePhoneNumber(first, second)
     }
 
     override fun searchContacts(query: String): List<DeviceContact> {
