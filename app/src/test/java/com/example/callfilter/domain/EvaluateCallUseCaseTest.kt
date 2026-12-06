@@ -74,4 +74,44 @@ class EvaluateCallUseCaseTest {
             useCase.execute("+5521977777777")
         )
     }
+
+    @Test
+    fun `deve bloquear numero da lista de excecao mesmo com formatacao diferente`() {
+
+        val repo = FakeCallSettingsRepository(
+            CallSettings(
+                blockUnknown = false,
+                excludedContacts = setOf("+5521999998888")
+            )
+        )
+
+        val useCase = EvaluateCallUseCase(
+            repo,
+            FakeContactLookupPort(emptySet())
+        )
+
+        assertTrue(
+            useCase.execute("+55 (21) 99999-8888")
+        )
+    }
+
+    @Test
+    fun `nao deve bloquear numero diferente do que esta na lista de excecao`() {
+
+        val repo = FakeCallSettingsRepository(
+            CallSettings(
+                blockUnknown = false,
+                excludedContacts = setOf("+5521999998888")
+            )
+        )
+
+        val useCase = EvaluateCallUseCase(
+            repo,
+            FakeContactLookupPort(emptySet())
+        )
+
+        assertFalse(
+            useCase.execute("+5521999997777")
+        )
+    }
 }
