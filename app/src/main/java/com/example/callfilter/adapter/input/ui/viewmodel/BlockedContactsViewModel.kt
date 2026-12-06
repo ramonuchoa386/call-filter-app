@@ -43,7 +43,7 @@ class BlockedContactsViewModel @Inject constructor(
     private val deleteBlockedContactUseCase: DeleteBlockedContactUseCase,
     private val searchDeviceContactsUseCase: SearchDeviceContactsUseCase,
     private val addBlockedContactUseCase: AddBlockedContactUseCase,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
