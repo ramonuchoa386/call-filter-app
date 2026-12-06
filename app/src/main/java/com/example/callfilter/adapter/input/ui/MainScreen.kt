@@ -1,6 +1,8 @@
 package com.example.callfilter.adapter.input.ui
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Settings
@@ -35,7 +37,7 @@ fun MainScreen(monetizationViewModel: MonetizationViewModel = hiltViewModel()) {
     Scaffold(
         topBar = {
             if (showAds) {
-                AdBannerView()
+                AdBannerView(modifier = Modifier.statusBarsPadding())
             }
         },
         bottomBar = {
@@ -64,7 +66,9 @@ fun MainScreen(monetizationViewModel: MonetizationViewModel = hiltViewModel()) {
         NavHost(
             navController = navController,
             startDestination = "settings",
-            modifier = Modifier.padding(paddingValues)
+            modifier = Modifier
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues)
         ) {
             composable("settings") { SettingsScreen() }
             composable("history") { HistoryScreen() }
