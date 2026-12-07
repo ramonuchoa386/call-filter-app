@@ -151,11 +151,11 @@ Abaixo estão as próximas entregas e evoluções planejadas para o produto:
 
 - [ ] **View de Lista de Contatos Bloqueados:** Interface visual dedicada para exibição dos números bloqueados, contendo filtro de ordenação e campo de busca por nome/número.
 - [x] **View de Histórico de Chamadas Interceptadas:** Tela com log de chamadas recebidas, informando data/hora e permitindo filtragem entre chamadas _Aceitas_ e _Bloqueadas_.
-- [ ] **Evolução de UX/UI:** Implementação de navegação por Tabs/Bottom Navigation, biblioteca de componentes visuais modernizada e refinamentos estéticos.
-- [ ] **Débitos Técnicos e Infraestrutura:** Migração do armazenamento local para Room Database, implementação de testes e2e (Espresso) e expansão da cobertura unitária.
+- [X] **Evolução de UX/UI:** Implementação de navegação por Tabs/Bottom Navigation, biblioteca de componentes visuais modernizada e refinamentos estéticos.
+- [X] **Débitos Técnicos e Infraestrutura:** Migração do armazenamento local para Room Database, implementação de testes e2e (Espresso) e expansão da cobertura unitária.
 - [ ] **Central de Preferências de Notificações:** Opções para personalizar alertas/notificações quando uma chamada for bloqueada em segundo plano.
-- [ ] **Espaço para Anúncios:** Integração com rede de anúncios (AdMob) para monetização da versão gratuita.
-- [ ] **Integração Firebase:** Conexão com Firebase Remote Config para resgatar configurações e feature flags do aplicativo dinamicamente.
+- [X] **Espaço para Anúncios:** Integração com rede de anúncios (AdMob) para monetização da versão gratuita.
+- [X] **Integração Firebase:** Conexão com Firebase Remote Config para resgatar configurações e feature flags do aplicativo dinamicamente.
 
 ---
 
