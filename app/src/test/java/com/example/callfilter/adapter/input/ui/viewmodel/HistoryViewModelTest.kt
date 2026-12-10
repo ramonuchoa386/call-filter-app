@@ -17,6 +17,8 @@ import org.junit.Test
 class FakeCallLogRepository(private val logs: List<CallLog>) : CallLogRepository {
     override suspend fun logCall(phoneNumber: String, status: String) {}
     override fun getCallLogs(): Flow<List<CallLog>> = flowOf(logs)
+    override suspend fun deleteCallLogs(ids: Set<Long>) {}
+    override suspend fun deleteCallLogsOlderThan(timestampMillis: Long) {}
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
