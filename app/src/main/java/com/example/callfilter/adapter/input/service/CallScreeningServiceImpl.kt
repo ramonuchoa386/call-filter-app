@@ -8,6 +8,7 @@ import androidx.annotation.RequiresApi
 import com.example.callfilter.di.IoDispatcher
 import com.example.callfilter.domain.port.input.EvaluateCallUseCase
 import com.example.callfilter.domain.port.input.LogCallUseCase
+import com.example.callfilter.domain.port.input.PurgeExpiredCallLogsUseCase
 import com.example.callfilter.domain.port.output.CallLogRepository
 import com.example.callfilter.domain.port.output.CallSettingsRepository
 import com.example.callfilter.domain.port.output.ContactLookupPort
@@ -47,12 +48,14 @@ class CallScreeningServiceImpl : CallScreeningService() {
 
         val evaluateUseCase = EvaluateCallUseCase(settingsRepository, contactLookupPort)
         val logCallUseCase = LogCallUseCase(callLogRepository)
+        val purgeExpiredCallLogsUseCase = PurgeExpiredCallLogsUseCase(callLogRepository, settingsRepository)
 
         val shouldBlock = evaluateUseCase.execute(phoneNumber)
         val status = if (shouldBlock) "BLOCKED" else "ACCEPTED"
 
         serviceScope.launch {
             logCallUseCase.execute(phoneNumber, status)
+            purgeExpiredCallLogsUseCase.execute(System.currentTimeMillis())
         }
 
         val response = CallResponse.Builder()
