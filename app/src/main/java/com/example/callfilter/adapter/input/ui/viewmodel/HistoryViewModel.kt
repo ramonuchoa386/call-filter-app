@@ -13,7 +13,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -49,7 +48,6 @@ class HistoryViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _filter = MutableStateFlow(FILTER_ALL)
-    val filter: StateFlow<String> = _filter.asStateFlow()
 
     private val expandedPeriods = MutableStateFlow(CallLogPeriod.entries.toSet())
     private val isSelectionMode = MutableStateFlow(false)
@@ -57,15 +55,8 @@ class HistoryViewModel @Inject constructor(
 
     private val filteredLogs = _filter.flatMapLatest { getCallLogsUseCase.execute(it) }
 
-    // Keep the existing screen API until the UI stage consumes uiState.
-    val logs: StateFlow<List<CallLog>> = filteredLogs.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
-    )
-
     val uiState: StateFlow<HistoryUiState> = combine(
-        logs,
+        filteredLogs,
         _filter,
         expandedPeriods,
         isSelectionMode,
