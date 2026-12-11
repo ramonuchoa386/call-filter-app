@@ -2,7 +2,8 @@ package com.example.callfilter.domain.model
 
 data class CallSettings(
     val blockUnknown: Boolean = false,
-    val excludedContacts: Set<String> = emptySet()
+    val excludedContacts: Set<String> = emptySet(),
+    val historyRetention: HistoryRetention = HistoryRetention.DEFAULT
 ) {
     fun shouldBlock(phoneNumber: String, isContact: Boolean): Boolean {
         val isExplicitlyBlocked = excludedContacts.any { blockedNumber ->

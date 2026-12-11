@@ -1,5 +1,6 @@
 package com.example.callfilter.domain.port.input
 
+import com.example.callfilter.domain.model.HistoryRetention
 import com.example.callfilter.domain.port.output.CallSettingsRepository
 import com.example.callfilter.domain.port.output.ContactLookupPort
 import javax.inject.Inject
@@ -41,5 +42,14 @@ class ToggleContactExclusionUseCase @Inject constructor(
         val updated = current.excludedContacts.toMutableSet()
         if (block) updated.add(phoneNumber) else updated.remove(phoneNumber)
         repository.saveSettings(current.copy(excludedContacts = updated))
+    }
+}
+
+class UpdateHistoryRetentionUseCase @Inject constructor(
+    private val repository: CallSettingsRepository
+) {
+    fun execute(retention: HistoryRetention) {
+        val current = repository.getSettings()
+        repository.saveSettings(current.copy(historyRetention = retention))
     }
 }
