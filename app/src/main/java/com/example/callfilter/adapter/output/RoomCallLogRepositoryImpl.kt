@@ -19,4 +19,14 @@ class RoomCallLogRepositoryImpl(private val callLogDao: CallLogDao) : CallLogRep
             list.map { CallLog(it.id, it.phoneNumber, it.timestamp, it.status) }
         }
     }
+
+    override suspend fun deleteCallLogs(ids: Set<Long>) {
+        if (ids.isNotEmpty()) {
+            callLogDao.deleteCallLogsByIds(ids.toList())
+        }
+    }
+
+    override suspend fun deleteCallLogsOlderThan(timestampMillis: Long) {
+        callLogDao.deleteCallLogsOlderThan(timestampMillis)
+    }
 }
