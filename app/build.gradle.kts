@@ -160,7 +160,7 @@ dependencies {
     implementation(libs.play.billing)
     
     // Firebase BoM & Remote Config
-    implementation(platform("com.google.firebase:firebase-bom:32.8.1"))
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-config-ktx")
 
