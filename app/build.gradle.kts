@@ -13,19 +13,47 @@ android {
     namespace = "com.example.callfilter"
     compileSdk = 36
 
+    val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+    val admobTestBannerId = "ca-app-pub-3940256099942544/6300978111"
+
     defaultConfig {
         applicationId = "com.ramon.callfilter"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = providers.gradleProperty("VERSION_NAME").orNull ?: "1.0.0"
+
+        manifestPlaceholders["admobAppId"] = admobTestAppId
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobTestBannerId\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    val keystorePath = System.getenv("KEYSTORE_PATH")
+    signingConfigs {
+        if (!keystorePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         debug {
             enableUnitTestCoverage = true
+        }
+        release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+            manifestPlaceholders["admobAppId"] =
+                System.getenv("ADMOB_APP_ID") ?: admobTestAppId
+            buildConfigField(
+                "String",
+                "ADMOB_BANNER_ID",
+                "\"${System.getenv("ADMOB_BANNER_ID") ?: admobTestBannerId}\""
+            )
         }
     }
 
@@ -35,6 +63,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
