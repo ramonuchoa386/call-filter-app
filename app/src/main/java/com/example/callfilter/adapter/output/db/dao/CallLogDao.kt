@@ -15,4 +15,10 @@ interface CallLogDao {
 
     @Query("SELECT * FROM call_logs ORDER BY timestamp DESC")
     fun getCallLogs(): Flow<List<CallLogEntity>>
+
+    @Query("DELETE FROM call_logs WHERE id IN (:ids)")
+    suspend fun deleteCallLogsByIds(ids: List<Long>)
+
+    @Query("DELETE FROM call_logs WHERE timestamp < :timestampMillis")
+    suspend fun deleteCallLogsOlderThan(timestampMillis: Long)
 }

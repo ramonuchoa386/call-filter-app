@@ -11,14 +11,21 @@ import org.junit.Test
 
 class FakeCallLogRepository : CallLogRepository {
     val logs = mutableListOf<Pair<String, String>>()
+    val deletedIds = mutableListOf<Set<Long>>()
+    var purgedBefore: Long? = null
     
     override suspend fun logCall(phoneNumber: String, status: String) {
         logs.add(Pair(phoneNumber, status))
     }
 
-    // Método adicionado para cumprir o contrato atualizado da interface
-    override fun getCallLogs(): Flow<List<CallLog>> {
-        return flowOf(emptyList())
+    override fun getCallLogs(): Flow<List<CallLog>> = flowOf(emptyList())
+
+    override suspend fun deleteCallLogs(ids: Set<Long>) {
+        deletedIds.add(ids)
+    }
+
+    override suspend fun deleteCallLogsOlderThan(timestampMillis: Long) {
+        purgedBefore = timestampMillis
     }
 }
 

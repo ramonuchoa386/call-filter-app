@@ -46,4 +46,34 @@ class CallLogDaoTest {
         assertEquals(2, logs.size)
         assertEquals(2000L, logs[0].timestamp)
     }
+
+    @Test
+    fun `deve apagar somente os logs com os ids informados`() = runBlocking {
+        fun log(id: Long, timestamp: Long): CallLogEntity {
+            return CallLogEntity(id = id, phoneNumber = "+5521999999999", timestamp = timestamp, status = "BLOCKED")
+        }
+
+        dao.insertCallLog(log(1, 1000L))
+        dao.insertCallLog(log(2, 2000L))
+        dao.insertCallLog(log(3, 3000L))
+
+        dao.deleteCallLogsByIds(listOf(1L, 3L))
+
+        assertEquals(listOf(2L), dao.getCallLogs().first().map { it.id })
+    }
+
+    @Test
+    fun `deve apagar logs anteriores ao corte preservando os recentes`() = runBlocking {
+        fun log(id: Long, timestamp: Long): CallLogEntity {
+            return CallLogEntity(id = id, phoneNumber = "+5521999999999", timestamp = timestamp, status = "BLOCKED")
+        }
+
+        dao.insertCallLog(log(1, 1000L))
+        dao.insertCallLog(log(2, 2000L))
+        dao.insertCallLog(log(3, 3000L))
+
+        dao.deleteCallLogsOlderThan(2500L)
+
+        assertEquals(listOf(3000L), dao.getCallLogs().first().map { it.timestamp })
+    }
 }

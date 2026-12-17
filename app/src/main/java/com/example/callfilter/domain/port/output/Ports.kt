@@ -23,6 +23,8 @@ interface ContactLookupPort {
 interface CallLogRepository {
     suspend fun logCall(phoneNumber: String, status: String)
     fun getCallLogs(): Flow<List<CallLog>>
+    suspend fun deleteCallLogs(ids: Set<Long>)
+    suspend fun deleteCallLogsOlderThan(timestampMillis: Long)
 }
 
 interface BlockedContactRepository {
