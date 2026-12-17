@@ -1,0 +1,100 @@
+name: Release (APK/AAB Assinados)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build assinado e GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: true
+
+      - name: Exigir IDs de produção do AdMob
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+        run: |
+          if [ -z "$ADMOB_APP_ID" ] || [ -z "$ADMOB_BANNER_ID" ]; then
+            echo "::error::Defina as variables ADMOB_APP_ID e ADMOB_BANNER_ID (release não pode sair com IDs de teste)"
+            exit 1
+          fi
+
+      - name: Restaurar keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Executar check, APK e AAB de release
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+        run: |
+          chmod +x gradlew
+          ./gradlew check assembleRelease bundleRelease --stacktrace
+
+      - name: Verificar assinatura e gerar checksums
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          sha256sum \
+            app/build/outputs/apk/release/app-release.apk \
+            app/build/outputs/bundle/release/app-release.aab \
+            > checksums.sha256
+
+      - name: Publicar artefatos na GitHub Release (quando disparado por tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+            checksums.sha256
+
+      # ==============================================================================
+      # PUBLICAÇÃO NA GOOGLE PLAY STORE (DESATIVADA INTENCIONALMENTE)
+      # Motivo: o aplicativo ainda não possui o primeiro upload manual na Play Console.
+      # Como habilitar:
+      # 1. Criar o app no Play Console (applicationId: com.ramon.callfilter) e fazer o 1º upload manual.
+      # 2. Cadastrar o secret PLAY_STORE_SERVICE_ACCOUNT_JSON no Environment "release".
+      # 3. Descomentar o bloco abaixo.
+      # ==============================================================================
+      # - name: Publicar AAB na track interna do Google Play
+      #   if: startsWith(github.ref, 'refs/tags/v')
+      #   uses: r0adkll/upload-google-play@v1
+      #   with:
+      #     serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+      #     packageName: com.ramon.callfilter
+      #     releaseFiles: app/build/outputs/bundle/release/app-release.aab
+      #     track: internal
+      #     status: completed
+
+      - name: Remover keystore do runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"

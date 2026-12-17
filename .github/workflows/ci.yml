@@ -1,42 +1,87 @@
-name: Android CI (Testes & Build)
+name: Android CI (Testes, Cobertura & Build)
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - "main"
+      - "develop"
   pull_request:
     branches:
       - "main"
-      - "build/application-id-definitivo"
-      - "build/target-sdk-36"
+      - "develop"
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
+  # Job unico e sempre executado: o check obrigatorio nunca fica "pulado por falha de dependencia".
   test-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout do código
         uses: actions/checkout@v4
 
+      - name: Detectar mudanças relevantes
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            android:
+              - 'app/**'
+              - 'gradle/**'
+              - 'build.gradle.kts'
+              - 'settings.gradle.kts'
+              - 'gradle.properties'
+              - 'gradlew'
+              - 'gradlew.bat'
+              - '.github/workflows/ci.yml'
+
       - name: Configurar JDK 21
+        if: steps.filter.outputs.android == 'true'
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
+          distribution: "temurin"
+          java-version: "21"
 
-      - name: Cache do Gradle
-        uses: actions/cache@v4
+      - name: Configurar Gradle
+        if: steps.filter.outputs.android == 'true'
+        uses: gradle/actions/setup-gradle@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/libs.versions.toml') }}
-          restore-keys: gradle-${{ runner.os }}-
+          validate-wrappers: true
 
       - name: Garantir permissão de execução no Gradle Wrapper
+        if: steps.filter.outputs.android == 'true'
         run: chmod +x gradlew
 
-      - name: Executar Testes Unitários de Domínio (TDD)
-        run: ./gradlew test
+      - name: Executar testes, cobertura JaCoCo e build debug
+        if: steps.filter.outputs.android == 'true'
+        run: ./gradlew check assembleDebug --stacktrace
 
-      - name: Executar Verificação de Build do APK
-        run: ./gradlew assembleDebug
+      - name: Publicar APK debug (somente push em develop, retenção de 1 dia)
+        if: >-
+          success() &&
+          steps.filter.outputs.android == 'true' &&
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/develop'
+        uses: actions/upload-artifact@v4
+        with:
+          name: call-filter-debug-apk-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Publicar relatórios de teste (somente em falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+          retention-days: 7
