@@ -72,6 +72,44 @@ O arquivo `.apk` compilado estará disponível no caminho:
 
 ---
 
+## CI/CD, Artefatos e Git Hooks
+
+### Integração contínua
+
+Pull requests e pushes nas branches `main` e `develop` executam o job único `test-and-build` com JDK 21:
+
+```bash
+./gradlew check assembleDebug --stacktrace
+```
+
+Esse comando executa os testes unitários, os gates JaCoCo `verifyDomainCoverage` e `verifyViewModelCoverage` e gera o APK debug.
+
+Em pushes para `develop`, o workflow publica `app-debug.apk` como artefato do GitHub Actions. Em pull requests nenhum APK debug é publicado. Os artefatos debug ficam disponíveis por apenas 1 dia.
+
+### Releases
+
+O workflow de release gera APK e AAB assinados, verifica a assinatura e publica os artefatos com checksums SHA-256 em uma GitHub Release quando disparado por uma tag `v*`.
+
+Há também um workflow manual de dry-run que gera e verifica os artefatos sem publicar uma release.
+
+**Publicação na Google Play Store:** o step `r0adkll/upload-google-play` está comentado em `.github/workflows/release.yml`. Ele permanecerá desativado até que o aplicativo receba o primeiro upload manual na Play Console e o secret `PLAY_STORE_SERVICE_ACCOUNT_JSON` seja cadastrado no environment `release`.
+
+### Hook local `pre-push`
+
+Instale o hook em cada clone local:
+
+```bash
+./.githooks/install.sh
+```
+
+O hook executa `./gradlew testDebugUnitTest` antes de cada push. Para um bypass emergencial:
+
+```bash
+SKIP_PRE_PUSH=1 git push
+```
+
+---
+
 ## 📱 3. Como Rodar no Android Físico via USB
 
 1. **Ativar o Modo Desenvolvedor no Celular:**

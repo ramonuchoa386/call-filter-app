@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "${SKIP_PRE_PUSH:-0}" = "1" ]; then
+  echo "[pre-push] Pulando testes (SKIP_PRE_PUSH=1)."
+  exit 0
+fi
+
+echo "[pre-push] Executando testes unitários (./gradlew testDebugUnitTest)..."
+./gradlew testDebugUnitTest
+echo "[pre-push] Testes aprovados. Prosseguindo com o push."
