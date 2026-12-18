@@ -13,6 +13,7 @@ import com.example.callfilter.domain.port.input.PurgeExpiredCallLogsUseCase
 import com.example.callfilter.domain.port.input.GlobalBlockStatusUseCase
 import com.example.callfilter.domain.model.CallScreeningPolicy
 import com.example.callfilter.domain.model.RepeatedCallPolicy
+import com.example.callfilter.adapter.output.CallLogSnapshotCache
 import com.example.callfilter.domain.model.ScreeningDecision
 import com.example.callfilter.domain.model.ScreeningInput
 import com.example.callfilter.domain.port.output.CallLogRepository
@@ -48,6 +49,9 @@ class CallScreeningServiceImpl : CallScreeningService() {
     @Inject
     lateinit var prefs: SharedPreferences
 
+    @Inject
+    lateinit var callLogSnapshotCache: CallLogSnapshotCache
+
     private val serviceScope by lazy {
         CoroutineScope(SupervisorJob() + ioDispatcher)
     }
@@ -75,7 +79,11 @@ class CallScreeningServiceImpl : CallScreeningService() {
                 isContact = { contactLookupPort.isContact(phoneNumber) },
                 isRepeatedCall = {
                     if (!bypassEnabled) false
-                    else false
+                    else RepeatedCallPolicy.isRepeated(
+                        callLogSnapshotCache.recentTimestamps(phoneNumber, System.currentTimeMillis() - 15 * 60_000L),
+                        System.currentTimeMillis(),
+                        15 * 60_000L
+                    )
                 }
             )
         )

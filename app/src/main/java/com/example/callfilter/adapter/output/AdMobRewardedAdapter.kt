@@ -12,6 +12,9 @@ import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -44,7 +47,26 @@ class AdMobRewardedAdapter @Inject constructor(
         )
     }
 
+    private suspend fun ensureConsent(activity: Activity) {
+        suspendCancellableCoroutine<Unit> { continuation ->
+            val parameters = ConsentRequestParameters.Builder().build()
+            UserMessagingPlatform.getConsentInformation(context).requestConsentInfoUpdate(
+                activity,
+                parameters,
+                ConsentInformation.OnConsentInfoUpdateSuccessListener {
+                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ ->
+                        continuation.resume(Unit)
+                    }
+                },
+                ConsentInformation.OnConsentInfoUpdateFailureListener { _ ->
+                    continuation.resume(Unit)
+                }
+            )
+        }
+    }
+
     suspend fun show(activity: Activity): AdOutcome {
+        ensureConsent(activity)
         val atual = ad ?: return AdOutcome.Unavailable("sem_inventario").also { preload() }
         return suspendCancellableCoroutine { continuation ->
             var rewarded = false

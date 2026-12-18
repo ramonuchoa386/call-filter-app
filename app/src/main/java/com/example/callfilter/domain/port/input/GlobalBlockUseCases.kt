@@ -8,7 +8,6 @@ import com.example.callfilter.domain.port.output.ClockPort
 import com.example.callfilter.domain.port.output.FirstLaunchRepository
 import com.example.callfilter.domain.port.output.GlobalBlockSessionRepository
 import com.example.callfilter.domain.port.output.PremiumRepository
-import javax.inject.Inject
 
 data class GlobalBlockStatus(
     val isInForce: Boolean,
@@ -28,7 +27,7 @@ sealed interface ActivationResult {
     data object Cancelled : ActivationResult
 }
 
-class GlobalBlockStatusUseCase @Inject constructor(
+class GlobalBlockStatusUseCase(
     private val clock: ClockPort,
     private val sessionRepository: GlobalBlockSessionRepository,
     private val premiumRepository: PremiumRepository,
@@ -51,7 +50,7 @@ class GlobalBlockStatusUseCase @Inject constructor(
     }
 }
 
-class ActivateGlobalBlockUseCase @Inject constructor(
+class ActivateGlobalBlockUseCase(
     private val clock: ClockPort,
     private val sessionRepository: GlobalBlockSessionRepository,
     private val config: AppConfigPort

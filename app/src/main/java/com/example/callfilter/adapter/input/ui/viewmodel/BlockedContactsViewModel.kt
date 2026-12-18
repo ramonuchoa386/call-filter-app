@@ -35,6 +35,12 @@ enum class ContactSearchError {
     SEARCH_FAILED
 }
 
+enum class BlockedSort {
+    ADDED_DESC,
+    NAME_ASC,
+    NUMBER_ASC
+}
+
 @HiltViewModel
 @OptIn(
     ExperimentalCoroutinesApi::class,
@@ -53,6 +59,9 @@ class BlockedContactsViewModel @Inject constructor(
     }
 
     private val _searchQuery = MutableStateFlow("")
+    private val _sort = MutableStateFlow(BlockedSort.ADDED_DESC)
+
+    val sort: StateFlow<BlockedSort> = _sort.asStateFlow()
 
     val searchQuery = _searchQuery.asStateFlow()
 
@@ -92,6 +101,13 @@ class BlockedContactsViewModel @Inject constructor(
         .flatMapLatest { query ->
             getBlockedContactsUseCase.execute(query)
         }
+        .combine(_sort) { contacts, sort ->
+            when (sort) {
+                BlockedSort.ADDED_DESC -> contacts.sortedByDescending { it.addedAt }
+                BlockedSort.NAME_ASC -> contacts.sortedBy { it.name.orEmpty().lowercase() }
+                BlockedSort.NUMBER_ASC -> contacts.sortedBy { it.phoneNumber }
+            }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -129,6 +145,10 @@ class BlockedContactsViewModel @Inject constructor(
         _deviceContacts.value = emptyList()
 
         _contactSearchError.value = null
+    }
+
+    fun updateSort(sort: BlockedSort) {
+        _sort.value = sort
     }
 
     /**

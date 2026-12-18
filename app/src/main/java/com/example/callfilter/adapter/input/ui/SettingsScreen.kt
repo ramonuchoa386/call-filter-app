@@ -20,13 +20,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.callfilter.adapter.input.ui.viewmodel.SettingsViewModel
+import com.example.callfilter.adapter.input.ui.viewmodel.NotificationPreferencesViewModel
 import com.example.callfilter.domain.model.HistoryRetention
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel = hiltViewModel(),
+    notificationViewModel: NotificationPreferencesViewModel = hiltViewModel()
+) {
     val blockUnknown by viewModel.blockUnknown.collectAsState()
     val retention by viewModel.retentionState.collectAsState()
+    val notificationPreferences by notificationViewModel.preferences.collectAsState()
 
     val options = HistoryRetention.entries
     val draftIndex = options.indexOf(retention.draft)
@@ -46,6 +51,30 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             Switch(
                 checked = blockUnknown,
                 onCheckedChange = { viewModel.toggleBlockUnknown(it) }
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Avisar quando chamadas forem bloqueadas")
+            Switch(
+                checked = notificationPreferences.alertaChamadaBloqueada,
+                onCheckedChange = notificationViewModel::setChamadaBloqueada
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Avisar antes do fim do bloqueio")
+            Switch(
+                checked = notificationPreferences.avisoExpiracao,
+                onCheckedChange = notificationViewModel::setAvisoExpiracao
             )
         }
 

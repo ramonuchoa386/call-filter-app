@@ -54,12 +54,12 @@ android {
             buildConfigField(
                 "String",
                 "ADMOB_BANNER_ID",
-                "\"${System.getenv("ADMOB_BANNER_ID") ?: admobTestBannerId}\""
+                "\"${System.getenv("ADMOB_BANNER_ID") ?: ""}\""
             )
             buildConfigField(
                 "String",
                 "ADMOB_REWARDED_ID",
-                "\"${System.getenv("ADMOB_REWARDED_ID") ?: admobTestRewardedId}\""
+                "\"${System.getenv("ADMOB_REWARDED_ID") ?: ""}\""
             )
         }
     }
@@ -164,6 +164,7 @@ dependencies {
     // Monetização e Operações (Épico 3)
     // ==========================================
     implementation("com.google.android.gms:play-services-ads:23.0.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation(libs.play.billing)
     
     // Firebase BoM & Remote Config

@@ -52,6 +52,15 @@ class PlayBillingAdapter @Inject constructor(
         )
         .build()
 
+    init {
+        scope.launch {
+            val state = currentPurchaseState()
+            if (state != null) {
+                premiumRepository.setPremium(state == PurchaseState.PURCHASED)
+            }
+        }
+    }
+
     private suspend fun conectado(): Boolean = suspendCancellableCoroutine { continuation ->
         if (billingClient.isReady) {
             continuation.resume(true)

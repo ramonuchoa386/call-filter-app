@@ -16,6 +16,10 @@ import com.example.callfilter.adapter.output.FirebaseAnalyticsAdapter
 import com.example.callfilter.adapter.output.PlayBillingAdapter
 import com.example.callfilter.adapter.output.AndroidNotificationAdapter
 import com.example.callfilter.adapter.output.SharedPreferencesNotificationPreferencesRepository
+import com.example.callfilter.adapter.output.CallLogSnapshotCache
+import com.example.callfilter.domain.port.input.ActivateGlobalBlockUseCase
+import com.example.callfilter.domain.port.input.GlobalBlockStatusUseCase
+import com.example.callfilter.domain.port.input.ReconcilePremiumUseCase
 import com.example.callfilter.adapter.output.db.dao.BlockedContactDao
 import com.example.callfilter.adapter.output.db.dao.CallLogDao
 import com.example.callfilter.domain.port.output.BlockedContactRepository
@@ -110,4 +114,32 @@ object RepositoryModule {
     fun provideNotificationPreferencesRepository(
         prefs: SharedPreferences
     ): NotificationPreferencesRepository = SharedPreferencesNotificationPreferencesRepository(prefs)
+
+    @Provides
+    fun provideGlobalBlockStatusUseCase(
+        clock: ClockPort,
+        sessionRepository: GlobalBlockSessionRepository,
+        premiumRepository: PremiumRepository,
+        firstLaunchRepository: FirstLaunchRepository,
+        appConfigPort: AppConfigPort
+    ): GlobalBlockStatusUseCase = GlobalBlockStatusUseCase(
+        clock,
+        sessionRepository,
+        premiumRepository,
+        firstLaunchRepository,
+        appConfigPort
+    )
+
+    @Provides
+    fun provideActivateGlobalBlockUseCase(
+        clock: ClockPort,
+        sessionRepository: GlobalBlockSessionRepository,
+        appConfigPort: AppConfigPort
+    ): ActivateGlobalBlockUseCase = ActivateGlobalBlockUseCase(clock, sessionRepository, appConfigPort)
+
+    @Provides
+    fun provideReconcilePremiumUseCase(
+        entitlementPort: EntitlementPort,
+        premiumRepository: PremiumRepository
+    ): ReconcilePremiumUseCase = ReconcilePremiumUseCase(entitlementPort, premiumRepository)
 }

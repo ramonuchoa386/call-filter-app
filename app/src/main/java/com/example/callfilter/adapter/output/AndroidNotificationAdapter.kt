@@ -19,16 +19,16 @@ class AndroidNotificationAdapter @Inject constructor(
     @ApplicationContext private val context: Context
 ) : NotificationPort {
     override fun mostrarChamadaBloqueada(quantidade: Int) {
-        notificar(ID_BLOQUEIO, "$quantidade chamadas bloqueadas", EXTRA_HISTORICO)
+        notificar(ID_BLOQUEIO, "$quantidade chamadas bloqueadas", EXTRA_HISTORICO, CANAL_BLOQUEIO)
     }
 
     override fun mostrarAvisoExpiracao(restanteMillis: Long) {
         val horas = restanteMillis / HOUR_MILLIS
         val minutos = (restanteMillis % HOUR_MILLIS) / 60_000
-        notificar(ID_EXPIRACAO, "O bloqueio termina em ${horas}h${minutos.toString().padStart(2, '0')}", EXTRA_PRINCIPAL)
+        notificar(ID_EXPIRACAO, "O bloqueio termina em ${horas}h${minutos.toString().padStart(2, '0')}", EXTRA_PRINCIPAL, CANAL_EXPIRACAO)
     }
 
-    private fun notificar(id: Int, texto: String, destino: String) {
+    private fun notificar(id: Int, texto: String, destino: String, canal: String) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val intent = Intent(context, MainActivity::class.java)
             .putExtra(EXTRA_DESTINO, destino)
@@ -39,7 +39,7 @@ class AndroidNotificationAdapter @Inject constructor(
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val notification = NotificationCompat.Builder(context, CANAL_EXPIRACAO)
+        val notification = NotificationCompat.Builder(context, canal)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentText(texto)
             .setContentIntent(pending)

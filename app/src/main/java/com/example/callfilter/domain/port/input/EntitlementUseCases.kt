@@ -3,9 +3,8 @@ package com.example.callfilter.domain.port.input
 import com.example.callfilter.domain.port.output.EntitlementPort
 import com.example.callfilter.domain.port.output.PremiumRepository
 import com.example.callfilter.domain.port.output.PurchaseState
-import javax.inject.Inject
 
-class ReconcilePremiumUseCase @Inject constructor(
+class ReconcilePremiumUseCase(
     private val entitlement: EntitlementPort,
     private val premium: PremiumRepository
 ) {
