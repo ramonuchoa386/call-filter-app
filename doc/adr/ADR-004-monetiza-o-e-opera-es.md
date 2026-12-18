@@ -1,6 +1,6 @@
 # ADR 004: Estratégia de Monetização, AdMob Wrapper, Google Play Billing e Firebase Remote Config
 
-* **Status:** Aceito
+* **Status:** Aceito (parcialmente substituído pelo ADR-010: banner fixo removido; billing reescrito)
 * **Data:** 2026-11-15
 * **Contexto:** Épico 3 - Estratégia de Monetização, Wrapper Global de Anúncios e Operações Dinâmicas (Projeto Call Filter)
 

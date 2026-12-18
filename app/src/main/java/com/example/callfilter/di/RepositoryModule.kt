@@ -7,6 +7,15 @@ import com.example.callfilter.adapter.output.RoomBlockedContactRepositoryImpl
 import com.example.callfilter.adapter.output.RoomCallLogRepositoryImpl
 import com.example.callfilter.adapter.output.RoomSettingsRepositoryImpl
 import com.example.callfilter.adapter.output.SharedPreferencesPremiumRepositoryImpl
+import com.example.callfilter.adapter.output.ScreeningSnapshotCache
+import com.example.callfilter.adapter.output.SharedPreferencesGlobalBlockSessionRepository
+import com.example.callfilter.adapter.output.SharedPreferencesFirstLaunchRepository
+import com.example.callfilter.adapter.output.SystemClockAdapter
+import com.example.callfilter.adapter.output.FirebaseAppConfigAdapter
+import com.example.callfilter.adapter.output.FirebaseAnalyticsAdapter
+import com.example.callfilter.adapter.output.PlayBillingAdapter
+import com.example.callfilter.adapter.output.AndroidNotificationAdapter
+import com.example.callfilter.adapter.output.SharedPreferencesNotificationPreferencesRepository
 import com.example.callfilter.adapter.output.db.dao.BlockedContactDao
 import com.example.callfilter.adapter.output.db.dao.CallLogDao
 import com.example.callfilter.domain.port.output.BlockedContactRepository
@@ -14,6 +23,14 @@ import com.example.callfilter.domain.port.output.CallLogRepository
 import com.example.callfilter.domain.port.output.CallSettingsRepository
 import com.example.callfilter.domain.port.output.ContactLookupPort
 import com.example.callfilter.domain.port.output.PremiumRepository
+import com.example.callfilter.domain.port.output.AppConfigPort
+import com.example.callfilter.domain.port.output.ClockPort
+import com.example.callfilter.domain.port.output.FirstLaunchRepository
+import com.example.callfilter.domain.port.output.GlobalBlockSessionRepository
+import com.example.callfilter.domain.port.output.AnalyticsPort
+import com.example.callfilter.domain.port.output.EntitlementPort
+import com.example.callfilter.domain.port.output.NotificationPort
+import com.example.callfilter.domain.port.output.NotificationPreferencesRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,7 +43,11 @@ import javax.inject.Singleton
 object RepositoryModule {
     @Provides
     @Singleton
-    fun provideCallSettingsRepository(prefs: SharedPreferences, blockedContactDao: BlockedContactDao): CallSettingsRepository = RoomSettingsRepositoryImpl(prefs, blockedContactDao)
+    fun provideCallSettingsRepository(
+        prefs: SharedPreferences,
+        blockedContactDao: BlockedContactDao,
+        snapshotCache: ScreeningSnapshotCache
+    ): CallSettingsRepository = RoomSettingsRepositoryImpl(prefs, blockedContactDao, snapshotCache)
 
     @Provides
     @Singleton
@@ -47,4 +68,46 @@ object RepositoryModule {
     ): PremiumRepository {
         return SharedPreferencesPremiumRepositoryImpl(prefs)
     }
+
+    @Provides
+    @Singleton
+    fun provideClock(): ClockPort = SystemClockAdapter()
+
+    @Provides
+    @Singleton
+    fun provideGlobalBlockSessionRepository(
+        prefs: SharedPreferences
+    ): GlobalBlockSessionRepository = SharedPreferencesGlobalBlockSessionRepository(prefs)
+
+    @Provides
+    @Singleton
+    fun provideFirstLaunchRepository(
+        prefs: SharedPreferences
+    ): FirstLaunchRepository = SharedPreferencesFirstLaunchRepository(prefs)
+
+    @Provides
+    @Singleton
+    fun provideAppConfigPort(
+        firebaseRemoteConfigAdapter: com.example.callfilter.adapter.output.FirebaseRemoteConfigAdapter
+    ): AppConfigPort = FirebaseAppConfigAdapter(firebaseRemoteConfigAdapter)
+
+    @Provides
+    @Singleton
+    fun provideAnalyticsPort(adapter: FirebaseAnalyticsAdapter): AnalyticsPort = adapter
+
+    @Provides
+    @Singleton
+    fun provideEntitlementPort(adapter: PlayBillingAdapter): EntitlementPort = adapter
+
+    @Provides
+    @Singleton
+    fun provideNotificationPort(
+        @ApplicationContext context: Context
+    ): NotificationPort = AndroidNotificationAdapter(context)
+
+    @Provides
+    @Singleton
+    fun provideNotificationPreferencesRepository(
+        prefs: SharedPreferences
+    ): NotificationPreferencesRepository = SharedPreferencesNotificationPreferencesRepository(prefs)
 }

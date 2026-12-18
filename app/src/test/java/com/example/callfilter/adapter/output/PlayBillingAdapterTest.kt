@@ -7,6 +7,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlinx.coroutines.Dispatchers
 
 @RunWith(RobolectricTestRunner::class)
 class PlayBillingAdapterTest {
@@ -14,7 +15,7 @@ class PlayBillingAdapterTest {
     @Test
     fun `deve construir o adapter de billing sem lancar excecao`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val adapter = PlayBillingAdapter(context, FakePremiumRepositoryForAdapterSmokeTest())
+        val adapter = PlayBillingAdapter(context, FakePremiumRepositoryForAdapterSmokeTest(), Dispatchers.Unconfined)
 
         assertNotNull(adapter)
     }

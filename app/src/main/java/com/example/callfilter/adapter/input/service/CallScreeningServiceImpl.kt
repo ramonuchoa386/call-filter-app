@@ -4,11 +4,17 @@ import android.net.Uri
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
+import android.content.SharedPreferences
 import androidx.annotation.RequiresApi
 import com.example.callfilter.di.IoDispatcher
 import com.example.callfilter.domain.port.input.EvaluateCallUseCase
 import com.example.callfilter.domain.port.input.LogCallUseCase
 import com.example.callfilter.domain.port.input.PurgeExpiredCallLogsUseCase
+import com.example.callfilter.domain.port.input.GlobalBlockStatusUseCase
+import com.example.callfilter.domain.model.CallScreeningPolicy
+import com.example.callfilter.domain.model.RepeatedCallPolicy
+import com.example.callfilter.domain.model.ScreeningDecision
+import com.example.callfilter.domain.model.ScreeningInput
 import com.example.callfilter.domain.port.output.CallLogRepository
 import com.example.callfilter.domain.port.output.CallSettingsRepository
 import com.example.callfilter.domain.port.output.ContactLookupPort
@@ -36,6 +42,12 @@ class CallScreeningServiceImpl : CallScreeningService() {
     @IoDispatcher
     lateinit var ioDispatcher: CoroutineDispatcher
 
+    @Inject
+    lateinit var globalBlockStatusUseCase: GlobalBlockStatusUseCase
+
+    @Inject
+    lateinit var prefs: SharedPreferences
+
     private val serviceScope by lazy {
         CoroutineScope(SupervisorJob() + ioDispatcher)
     }
@@ -50,8 +62,29 @@ class CallScreeningServiceImpl : CallScreeningService() {
         val logCallUseCase = LogCallUseCase(callLogRepository)
         val purgeExpiredCallLogsUseCase = PurgeExpiredCallLogsUseCase(callLogRepository, settingsRepository)
 
-        val shouldBlock = evaluateUseCase.execute(phoneNumber)
-        val status = if (shouldBlock) "BLOCKED" else "ACCEPTED"
+        val settings = settingsRepository.getSettings()
+        val statusGlobal = globalBlockStatusUseCase.execute()
+        val bypassEnabled = prefs.getBoolean("repeated_call_bypass_enabled", false)
+        val decisao = CallScreeningPolicy.decide(
+            ScreeningInput(
+                isSpecificallyBlocked = settings.blockedNumbers.any {
+                    com.example.callfilter.domain.model.PhoneNumberNormalizer.areEquivalent(phoneNumber, it)
+                },
+                isGlobalBlockEnabled = settings.blockUnknown,
+                isGlobalBlockInForce = statusGlobal.isInForce,
+                isContact = { contactLookupPort.isContact(phoneNumber) },
+                isRepeatedCall = {
+                    if (!bypassEnabled) false
+                    else false
+                }
+            )
+        )
+        val shouldBlock = decisao == ScreeningDecision.BLOCK_SPECIFIC || decisao == ScreeningDecision.BLOCK_GLOBAL
+        val status = when (decisao) {
+            ScreeningDecision.BLOCK_SPECIFIC -> "BLOCKED"
+            ScreeningDecision.BLOCK_GLOBAL -> "BLOCKED"
+            ScreeningDecision.ALLOW -> if (bypassEnabled) "BYPASSED" else "ACCEPTED"
+        }
 
         serviceScope.launch {
             logCallUseCase.execute(phoneNumber, status)

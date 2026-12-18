@@ -1,6 +1,7 @@
 package com.example.callfilter.domain.port.input
 
 import com.example.callfilter.domain.model.HistoryRetention
+import com.example.callfilter.domain.model.PhoneNumberNormalizer
 import com.example.callfilter.domain.port.output.CallSettingsRepository
 import com.example.callfilter.domain.port.output.ContactLookupPort
 import javax.inject.Inject
@@ -12,8 +13,8 @@ class EvaluateCallUseCase @Inject constructor(
     fun execute(phoneNumber: String): Boolean {
         val settings = repository.getSettings()
 
-        val isExplicitlyBlocked = settings.excludedContacts.any { blockedNumber ->
-            contactLookup.areSamePhoneNumber(phoneNumber, blockedNumber)
+        val isExplicitlyBlocked = settings.blockedNumbers.any { blockedNumber ->
+            PhoneNumberNormalizer.areEquivalent(phoneNumber, blockedNumber)
         }
 
         if (isExplicitlyBlocked) {
@@ -39,9 +40,9 @@ class ToggleContactExclusionUseCase @Inject constructor(
 ) {
     fun execute(phoneNumber: String, block: Boolean) {
         val current = repository.getSettings()
-        val updated = current.excludedContacts.toMutableSet()
+        val updated = current.blockedNumbers.toMutableSet()
         if (block) updated.add(phoneNumber) else updated.remove(phoneNumber)
-        repository.saveSettings(current.copy(excludedContacts = updated))
+        repository.saveSettings(current.copy(blockedNumbers = updated))
     }
 }
 
