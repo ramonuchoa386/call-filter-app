@@ -81,7 +81,7 @@ class EvaluateCallUseCaseTest {
         val repo = FakeCallSettingsRepository(
             CallSettings(
                 blockUnknown = false,
-                excludedContacts = setOf("+5521999998888")
+                blockedNumbers = setOf("+5521999998888")
             )
         )
 
@@ -101,7 +101,7 @@ class EvaluateCallUseCaseTest {
         val repo = FakeCallSettingsRepository(
             CallSettings(
                 blockUnknown = false,
-                excludedContacts = setOf("+5521999998888")
+                blockedNumbers = setOf("+5521999998888")
             )
         )
 

@@ -187,7 +187,7 @@ adb emu gsm call +5521999999999
 
 Abaixo estão as próximas entregas e evoluções planejadas para o produto:
 
-- [ ] **View de Lista de Contatos Bloqueados:** Interface visual dedicada para exibição dos números bloqueados, contendo filtro de ordenação e campo de busca por nome/número.
+- [x] **View de Lista de Contatos Bloqueados:** Interface visual dedicada para exibição dos números bloqueados, contendo filtro de ordenação e campo de busca por nome/número.
 - [x] **View de Histórico de Chamadas Interceptadas:** Tela com log de chamadas recebidas, informando data/hora e permitindo filtragem entre chamadas _Aceitas_ e _Bloqueadas_.
 - [X] **Evolução de UX/UI:** Implementação de navegação por Tabs/Bottom Navigation, biblioteca de componentes visuais modernizada e refinamentos estéticos.
 - [X] **Débitos Técnicos e Infraestrutura:** Migração do armazenamento local para Room Database, implementação de testes e2e (Espresso) e expansão da cobertura unitária.
