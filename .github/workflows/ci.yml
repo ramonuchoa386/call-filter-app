@@ -69,7 +69,7 @@ jobs:
           steps.filter.outputs.android == 'true' &&
           github.event_name == 'push' &&
           github.ref == 'refs/heads/develop'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: call-filter-debug-apk-${{ github.sha }}
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -78,7 +78,7 @@ jobs:
 
       - name: Publicar relatórios de teste (somente em falha)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-reports
           path: |
