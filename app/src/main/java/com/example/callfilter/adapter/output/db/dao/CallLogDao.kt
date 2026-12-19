@@ -21,4 +21,10 @@ interface CallLogDao {
 
     @Query("DELETE FROM call_logs WHERE timestamp < :timestampMillis")
     suspend fun deleteCallLogsOlderThan(timestampMillis: Long)
+
+    @Query("SELECT timestamp FROM call_logs WHERE timestamp >= :sinceMillis")
+    suspend fun getRecentTimestamps(sinceMillis: Long): List<Long>
+
+    @Query("SELECT * FROM call_logs WHERE timestamp >= :sinceMillis")
+    suspend fun getRecentCallLogs(sinceMillis: Long): List<CallLogEntity>
 }

@@ -21,7 +21,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.callfilter.adapter.input.ui.component.AdBannerView
 import com.example.callfilter.adapter.input.ui.viewmodel.MonetizationViewModel
 
 @Composable
@@ -37,7 +36,6 @@ fun MainScreen(monetizationViewModel: MonetizationViewModel = hiltViewModel()) {
     Scaffold(
         topBar = {
             if (showAds) {
-                AdBannerView(modifier = Modifier.statusBarsPadding())
             }
         },
         bottomBar = {

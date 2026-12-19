@@ -42,7 +42,7 @@ class CallSettingsTest {
 
         val settings = CallSettings(
             blockUnknown = false,
-            excludedContacts = setOf("+5521988888888")
+            blockedNumbers = setOf("+5521988888888")
         )
 
         assertTrue(
@@ -58,7 +58,7 @@ class CallSettingsTest {
 
         val settings = CallSettings(
             blockUnknown = false,
-            excludedContacts = setOf("+5521999998888")
+            blockedNumbers = setOf("+5521999998888")
         )
 
         assertTrue(
@@ -74,7 +74,7 @@ class CallSettingsTest {
 
         val settings = CallSettings(
             blockUnknown = false,
-            excludedContacts = setOf("+5521999998888")
+            blockedNumbers = setOf("+5521999998888")
         )
 
         assertFalse(

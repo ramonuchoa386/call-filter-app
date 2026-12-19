@@ -11,20 +11,22 @@ plugins {
 
 android {
     namespace = "com.example.callfilter"
-    compileSdk = 36
+    compileSdk = 37
 
     val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
     val admobTestBannerId = "ca-app-pub-3940256099942544/6300978111"
+    val admobTestRewardedId = "ca-app-pub-3940256099942544/5224354917"
 
     defaultConfig {
         applicationId = "com.ramon.callfilter"
         minSdk = 29
-        targetSdk = 36
+        targetSdk = 37
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = providers.gradleProperty("VERSION_NAME").orNull ?: "1.0.0"
 
         manifestPlaceholders["admobAppId"] = admobTestAppId
         buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobTestBannerId\"")
+        buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobTestRewardedId\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -52,7 +54,12 @@ android {
             buildConfigField(
                 "String",
                 "ADMOB_BANNER_ID",
-                "\"${System.getenv("ADMOB_BANNER_ID") ?: admobTestBannerId}\""
+                "\"${System.getenv("ADMOB_BANNER_ID") ?: ""}\""
+            )
+            buildConfigField(
+                "String",
+                "ADMOB_REWARDED_ID",
+                "\"${System.getenv("ADMOB_REWARDED_ID") ?: ""}\""
             )
         }
     }
@@ -157,10 +164,11 @@ dependencies {
     // Monetização e Operações (Épico 3)
     // ==========================================
     implementation("com.google.android.gms:play-services-ads:23.0.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation(libs.play.billing)
     
     // Firebase BoM & Remote Config
-    implementation(platform("com.google.firebase:firebase-bom:32.8.1"))
+    implementation(platform(libs.firebase.bom))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-config-ktx")
 

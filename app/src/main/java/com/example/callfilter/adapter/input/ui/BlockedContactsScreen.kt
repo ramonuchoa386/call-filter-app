@@ -44,6 +44,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.callfilter.adapter.input.ui.viewmodel.BlockedContactsViewModel
+import com.example.callfilter.adapter.input.ui.viewmodel.BlockedSort
 import com.example.callfilter.adapter.input.ui.viewmodel.ContactSearchError
 import com.example.callfilter.domain.model.BlockedContact
 import com.example.callfilter.domain.model.DeviceContact
@@ -165,6 +166,23 @@ fun BlockedContactsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(onClick = { viewModel.updateSort(BlockedSort.ADDED_DESC) }) {
+                Text("Inclusão")
+            }
+            Button(onClick = { viewModel.updateSort(BlockedSort.NAME_ASC) }) {
+                Text("Nome")
+            }
+            Button(onClick = { viewModel.updateSort(BlockedSort.NUMBER_ASC) }) {
+                Text("Número")
+            }
         }
 
         if (!hasContactsPermission) {
