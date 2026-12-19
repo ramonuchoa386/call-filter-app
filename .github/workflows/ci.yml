@@ -51,7 +51,7 @@ jobs:
 
       - name: Configurar Gradle
         if: steps.filter.outputs.android == 'true'
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           validate-wrappers: true
 
