@@ -15,8 +15,8 @@ navigationCompose = "2.7.7"
 hiltNavigationCompose = "1.2.0"
 lifecycleRuntimeKtx = "2.7.0"
 # Novas versões para o Épico 3
-playServicesAds = "23.0.0"
-firebaseBom = "33.0.0"
+playServicesAds = "25.6.0"
+firebaseBom = "35.3.0"
 playBilling = "9.1.0"
 
 [libraries]
@@ -54,4 +54,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
-google-services = { id = "com.google.gms.google-services", version = "4.4.2" }
+google-services = { id = "com.google.gms.google-services", version = "4.6.0" }
