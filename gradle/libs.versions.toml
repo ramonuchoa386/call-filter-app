@@ -17,7 +17,7 @@ lifecycleRuntimeKtx = "2.7.0"
 # Novas versões para o Épico 3
 playServicesAds = "23.0.0"
 firebaseBom = "33.0.0"
-playBilling = "9.1.0"
+playBilling = "9.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
